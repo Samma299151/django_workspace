@@ -104,8 +104,7 @@ body {
 }
 
 /* 検索結果該当なし表示デザイン */
-.form-check {
-    /* display: flex;
-    justify-content: center; */
+.customer-code-check {
     text-align: center;
+    margin-top: 20px;
 }

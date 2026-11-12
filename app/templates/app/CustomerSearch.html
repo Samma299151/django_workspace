@@ -32,18 +32,29 @@
         <div class="search-area">
             <form action="{% url 'CustomerSearch' %}" method="post">
                 {% csrf_token %}
-                <tr>
-                    {{form.as_table}}
-                    <td></td>
-                    <td><button type="submit" name="search">検索</button></td>
-                </tr>
+                <table>
+                    <tr>
+                        {{form.as_table}}
+                        <td></td>
+                        <td><button type="submit" name="search">検索</button></td>
+                    </tr>
+                </table>
             </form>
         </div>
     </div>
 
     <!-- 検索結果表示テーブル(該当がない場合対応) -->
+     {% if message %}
+    <div class="customer-code-check">
+        <span style="color: red;">{{ message }}</span>
+        <br>
+        <button onclick="location.href='{% url 'CustomerSearch' %}'">
+            戻る
+        </button>
+    </div>
+    {% endif %}
+
     <table class="customer-detail">
-        {% if data %}
         {% for item in data %}
 
         <tr>
@@ -68,19 +79,5 @@
         </tr>
         {% endfor %}
     </table>
-
-    <!-- フォームが送信されたかどうかを判定 -->
-    {% elif form.is_bound %} 
-    <div class="form-check">
-        <span style="color: red;">
-            該当する得意先コードは存在しません
-        </span>
-        <br>
-        <button onclick="location.href='{% url 'CustomerSearch' %}'">
-            戻る
-        </button>
-    </div>
-
-    {% endif %}
 </body>
 </html>

@@ -1,9 +1,17 @@
-from django.shortcuts import render
+from django.shortcuts import render,redirect
 from django.http import HttpResponse
-from .models import Customer
-from .forms import CustomerSearchForm
+from .models import Customer, Employee
+from .forms import CustomerSearchForm, UserLoginForm
 
 # Create your views here.
+# 初期画面
+def Index(request):
+    params = {
+        'mainTitle':'管理システム',
+        'title':'トップページ',
+    }
+    return render(request, 'app/Index.html', params)
+
 # 管理メニュー
 def MainMenu(request):
     params = {
@@ -32,18 +40,34 @@ def CustomerList(request):
 
 # 得意先検索
 def CustomerSearch(request):
+    # 検索フォーム(POST)　検索結果をURLに入れてリダイレクトする
+    if request.method == "POST":
+        customer_code = request.POST.get('customer_code')
+        return redirect(f'/app/CustomerSearch?customer_code={customer_code}')
+    
+    char = request.GET.get('customer_code') #customer_codeをGETで取得
+    data = [] #DBデータの取得場所
+    message = request.session.pop("search_error", "") #取得データがないときの
+
+    # 一致するcustomer_codeがあれば表示する、なければメッセージを表示
+    if char:
+        data = Customer.objects.filter(
+            customer_code = char
+        )
+        if not data.exists():
+            request.session["search_error"] = (
+                "該当する得意先コードは存在しません。"
+            )
+            return redirect(f'/app/CustomerSearch?customer_code=')
+
     params = {
         'mainTitle':'管理システム',
         'title':'得意先検索',
         'form': CustomerSearchForm(),
-        'data': [],
+        'data': data,
+        'message':message,
     }
-    if(request.method == "POST"):
-        char = request.POST['customer_code']
-        params['data'] = Customer.objects.filter(
-            customer_code = char
-        )
-        params['form'] = CustomerSearchForm(request.POST)
+
     return render(request, 'app/CustomerSearch.html', params)
 
 # 得意先登録
@@ -57,6 +81,40 @@ def CustomerDelete(request):
 # 得意先更新
 def CustomerUpdate(request):
     return HttpResponse("得意先更新")
+
+# ログイン
+def Login(request):
+    # 初期化
+    message = request.session.pop("login_error", "")
+
+    # ログインフォーム(GETで値を受け取る)
+    if request.method == "POST":
+        get_employee_no = request.POST.get("employee_no")
+        get_password = request.POST.get("password")
+        
+        # 取得した値がDBに存在するものと照合
+        employee = Employee.objects.filter(
+            employee_no = get_employee_no,
+            password = get_password
+        )
+
+        # DBのemployee情報と同じor違うなら
+        if employee.exists():
+            request.session["employee_no"] = get_employee_no
+            return redirect("MainMenu")
+        else:
+            request.session["login_error"] = (
+                "IDまたはパスワードが違います。"
+            )
+            return redirect("Login")
+
+    params = {
+        'mainTitle':'管理システム',
+        'title':'ログイン',
+        'form': UserLoginForm(),
+        'message':message,
+    }
+    return render(request, 'app/Login.html', params)
 
 # 仮実装ログアウト(得意先検索画面にボタンの実装があるため)
 def Logout(request):
