@@ -8,6 +8,8 @@ class Customer(models.Model):
     customer_telno = models.CharField(max_length=13)
     customer_postalcode = models.CharField(max_length=8)
     customer_address = models.CharField(max_length=40)
+    discount_rate = models.IntegerField(default=0)
+    delete_flag = models.IntegerField(default=0)
     class Meta:
         db_table = 'customer'
 

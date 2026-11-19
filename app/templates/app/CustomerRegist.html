@@ -28,17 +28,38 @@
             </button>        
         </div>
 
-        <!-- 検索フォーム -->
         <div class="search-area">
-            <form action="{% url 'CustomerSearch' %}" method="post">
+            <!-- 登録が完了メッセージ -->
+            {% if success_message %}
+            <div class="customer-regist-success">
+                <span style="color: red;">{{ success_message }}</span>
+                <br>
+                <button onclick="location.href='{% url 'CustomerRegist' %}'" name="back">
+                    戻る
+                </button>
+            </div>
+            {% else %}
+
+            <!-- 検索フォーム -->
+            <form action="{% url 'CustomerRegist' %}" method="post">
                 {% csrf_token %}
-                <tr>
-                    {{form.as_table}}
-                    <td></td>
-                    <td><button type="submit">検索</button></td>
-                </tr>
+                <table>
+                    {{ form.as_table }}
+                </table>
+                <button type="submit" name="regist">登録</button>
+
+                <!-- 登録失敗メッセージ -->
+                {% if error_message %}
+                <div class="customer-regist-error">
+                    <span style="color: red;">{{ error_message }}</span>
+                    <br>
+                    <button onclick="location.href='{% url 'CustomerRegist' %}'" name="back">
+                        戻る
+                    </button>
+                </div>
+                {% endif %}
             </form>
         </div>
-    </div>
+        {% endif %}
 </body>
 </html>

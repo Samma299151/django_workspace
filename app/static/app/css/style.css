@@ -37,7 +37,7 @@ body {
 
 /* 左ボタンデザイン */
 .left-menu button{
-    width: 230px;
+    width: 180px;
     height: 30px;
     margin-bottom: 20px;
 }
@@ -114,4 +114,10 @@ body {
 /* 検索結果該当なし表示デザイン */
 .customer-code-check {
     margin-top: 15px;
+}
+
+/* 得意先登録成功メッセージデザイン */
+.customer-regist-success{
+    text-align: center;
+    margin-top: 20px;
 }
