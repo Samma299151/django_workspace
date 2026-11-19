@@ -39,20 +39,20 @@
                         <td><button type="submit" name="search">検索</button></td>
                     </tr>
                 </table>
+
+                <!-- 検索結果表示テーブル(該当がない場合対応) -->
+                 {% if message %}
+                <div class="customer-code-check">
+                    <span style="color: red;">{{ message }}</span>
+                    <br>
+                    <button onclick="location.href='{% url 'CustomerSearch' %}'" name="back">
+                        戻る
+                    </button>
+                </div>
+                {% endif %}
             </form>
         </div>
     </div>
-
-    <!-- 検索結果表示テーブル(該当がない場合対応) -->
-     {% if message %}
-    <div class="customer-code-check">
-        <span style="color: red;">{{ message }}</span>
-        <br>
-        <button onclick="location.href='{% url 'CustomerSearch' %}'">
-            戻る
-        </button>
-    </div>
-    {% endif %}
 
     <table class="customer-detail">
         {% for item in data %}

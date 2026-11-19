@@ -35,6 +35,13 @@ body {
     left: 30px;
 }
 
+/* 左ボタンデザイン */
+.left-menu button{
+    width: 230px;
+    height: 30px;
+    margin-bottom: 20px;
+}
+
 /* 中央ボタンエリア */
 .center-menu {
     text-align: center;
@@ -44,9 +51,10 @@ body {
     gap: 15px;
 }
 
+/* 中央ボタンデザイン */
 .center-menu button {
-    display: block;
-    width: 120px;
+    width: 230px;
+    height: 30px;
     margin-bottom: 10px;
 }
 
@@ -65,7 +73,7 @@ body {
 /* 得意先一覧テーブルデザイン(customer-list) */
 .customer-list {
     width: 700px;
-    margin-left: 220px;
+    margin-left: 320px;
     border-collapse: collapse;
 }
 
@@ -105,6 +113,5 @@ body {
 
 /* 検索結果該当なし表示デザイン */
 .customer-code-check {
-    text-align: center;
-    margin-top: 20px;
+    margin-top: 15px;
 }

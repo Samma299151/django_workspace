@@ -123,3 +123,129 @@ def CustomerSearch(request):
     }
     return render(request, 'app/CustomerList.html', params)
 ```
+
+### HTMlを修正する
+for items in data でdata=DBの値を表示する
+```html
+    <table class="customer-list">
+        <tr>
+            <th>得意先コード</th>
+            <th>得意先名</th>
+            <th>電話番号</th>
+            <th>郵便番号</th>
+            <th>住所</th>
+        </tr>
+        {% for item in data %}
+        <tr>
+            <td>{{item.customer_code}}</td>
+            <td>{{item.customer_name}}</td>
+            <td>{{item.customer_telno}}</td>
+            <td>{{item.customer_postalcode}}</td>
+            <td>{{item.customer_address}}</td>
+        </tr>
+        {% endfor %}
+    </table>
+```
+
+## DBから該当データのみ取得する
+**PRG(POST>REDIRECT>GET)を意識する**
+
+### 検索用フォームを作成する
+1. form.pyを作成
+```python
+from django import forms
+# 得意先検索用フォーム
+class CustomerSearchForm(forms.Form):
+    customer_code = forms.CharField(max_length=6, label='得意先コード')
+```
+
+
+### Viewを書き換える
+**フォームからの値受け渡し**
+```python
+    from .forms import CustomerSearchForm
+    # 検索フォーム(POST)　検索結果をURLに入れてリダイレクトする
+    if request.method == "POST":
+        customer_code = request.POST.get('customer_code')
+        return redirect(f'/app/CustomerSearch?customer_code={customer_code}')
+```
+1. フォームを使用できるようにインポートを行う
+1. リクエストがPOSTで送信されたかを確認
+1. フォームで送られた値(customer_code)を取得
+1. 値をURL経由でリダイレクトする
+
+---
+
+**検索機能**
+```python
+    char = request.GET.get('customer_code') #customer_codeをGETで取得
+    data = [] #DBデータの取得場所
+    message = request.session.pop("search_error", "") #取得データがないときの
+
+    # 一致するcustomer_codeがあれば表示する、なければメッセージを表示
+    if char:
+        data = Customer.objects.filter(
+            customer_code = char
+        )
+        if not data.exists():
+            request.session["search_error"] = (
+                "該当する得意先コードは存在しません。"
+            )
+            return redirect(f'/app/CustomerSearch?customer_code=')
+```
+1. char=フォームの値、data=DBの値、message=エラーメッセージ用セッション
+1. charに値があれば、データベース検索を行う(DBのcustomer_code=charのもの)
+1. 該当するDBデータがない場合、search_errorとしてセッションにメッセージを残し検索画面に戻す
+**⚠リダイレクトを行った際にエラーメッセージが消えないようにセッションを利用**
+
+
+### HTML書き換え
+**検索フォーム**
+```html
+<div class="search-area">
+    <form action="{% url 'CustomerSearch' %}" method="post">
+        {% csrf_token %}
+        <table>
+            <tr>
+                {{form.as_table}}
+                <td></td>
+                <td><button type="submit" name="search">検索</button></td>
+            </tr>
+        </table>
+    </form>
+</div>
+```
+1. <form action>でフォームを指定
+1. {% csrf_token %}を忘れない
+
+---
+
+**検索結果表示**
+```html
+<tr>
+    <th>得意先コード</th>
+    <td>{{item.customer_code}}</td>
+</tr>
+```
+1. for item in data内を上記のように書き換えるだけでOK
+
+---
+
+**エラーメッセージ**
+```html
+     {% if message %}
+    <div class="customer-code-check">
+        <span style="color: red;">{{ message }}</span>
+        <br>
+        <button onclick="location.href='{% url 'CustomerSearch' %}'">
+            戻る
+        </button>
+    </div>
+    {% endif %}
+```
+1. if message = view側のmessageに値がある場合表示する
+
+### 確認を行う
+**⚠セッションを使用するため「python manage.py migrate」を実行すること**
+1. 検索機能部分でF5を押してもフォームを再送信しない
+1. F12のネットワークから、POST>GETの動きになっているかを確認

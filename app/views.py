@@ -2,6 +2,7 @@ from django.shortcuts import render,redirect
 from django.http import HttpResponse
 from .models import Customer, Employee
 from .forms import CustomerSearchForm, UserLoginForm
+from .decorators import login_check
 
 # Create your views here.
 # 初期画面
@@ -13,6 +14,7 @@ def Index(request):
     return render(request, 'app/Index.html', params)
 
 # 管理メニュー
+@login_check
 def MainMenu(request):
     params = {
         'mainTitle':'管理システム',
@@ -21,6 +23,7 @@ def MainMenu(request):
     return render(request, 'app/MainMenu.html', params)
 
 # 得意先管理メニュー
+@login_check
 def CustomerManagementMenu(request):
     params = {
         'mainTitle':'管理システム',
@@ -29,6 +32,7 @@ def CustomerManagementMenu(request):
     return render(request, 'app/CustomerManagementMenu.html', params)
 
 # 得意先一覧
+@login_check
 def CustomerList(request):
     data = Customer.objects.all()
     params = {
@@ -39,6 +43,7 @@ def CustomerList(request):
     return render(request, 'app/CustomerList.html', params)
 
 # 得意先検索
+@login_check
 def CustomerSearch(request):
     # 検索フォーム(POST)　検索結果をURLに入れてリダイレクトする
     if request.method == "POST":
@@ -71,14 +76,17 @@ def CustomerSearch(request):
     return render(request, 'app/CustomerSearch.html', params)
 
 # 得意先登録
+@login_check
 def CustomerRegist(request):
     return HttpResponse("得意先登録")
 
 # 得意先削除
+@login_check
 def CustomerDelete(request):
     return HttpResponse("得意先削除")
 
 # 得意先更新
+@login_check
 def CustomerUpdate(request):
     return HttpResponse("得意先更新")
 
@@ -116,6 +124,8 @@ def Login(request):
     }
     return render(request, 'app/Login.html', params)
 
-# 仮実装ログアウト(得意先検索画面にボタンの実装があるため)
+# 仮実装ログアウト(セッション情報削除→ログイン画面にリダイレクト)
+@login_check
 def Logout(request):
-    return HttpResponse("ログアウト")
+    request.session.flush()
+    return redirect("Login")
