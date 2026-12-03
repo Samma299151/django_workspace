@@ -9,6 +9,7 @@ urlpatterns =[
     path('CustomerSearch', views.CustomerSearch, name='CustomerSearch'),
     path('CustomerRegist', views.CustomerRegist, name='CustomerRegist'),
     path('CustomerDelete', views.CustomerDelete, name='CustomerDelete'),
+    path('CustomerDeleteResult/<str:customer_code>', views.CustomerDeleteResult, name='CustomerDeleteResult'),
     path('CustomerUpdate', views.CustomerUpdate, name='CustomerUpdate'),
     path('Login', views.Login, name='Login'),
     path('Logout', views.Logout, name='Logout'),
