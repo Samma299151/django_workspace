@@ -177,9 +177,13 @@ def CustomerDelete(request):
 #得意先削除結果(削除処理)
 @login_check
 def CustomerDeleteResult(request, customer_code):
-    # 
+    # GETで直接URLにアクセスしたらリダイレクトする
     if request.method != "POST":
         return redirect('CustomerDelete')
+
+    # 登録失敗/成功用のメッセージ
+    error_message = request.session.pop("customer_delete_error", "")
+    success_message = request.session.pop("customer_delete_success", "")
 
     # get_object_or_404 で安全にCustomerテーブルのcustomer_codeが一致する,delete_flag=0のデータを取り出す
     target = get_object_or_404(Customer, customer_code = customer_code, delete_flag=0)
@@ -203,7 +207,58 @@ def CustomerDeleteResult(request, customer_code):
 # 得意先更新
 @login_check
 def CustomerUpdate(request):
-    return HttpResponse("得意先更新")
+    # 検索フォーム(POST) 検索結果をURLに入れてリダイレクトする
+    if request.method == "POST":
+        get_customer_code = request.POST.get('customer_code')
+        return redirect(f'/app/CustomerUpdate?customer_code={get_customer_code}')
+    
+    char = request.GET.get('customer_code')
+    data = []
+    message = request.session.pop("update_search_error", "")
+
+    if char:
+        data = Customer.objects.filter(
+            customer_code = char
+        )
+        if not data.exists():
+            request.session['update_search_error'] = (
+                "該当する得意先は存在しません。"
+            )
+            return redirect(f'/app/CustomerUpdate?customer_code=')
+        
+    params = {
+        'mainTitle':"管理システム",
+        'title':"更新検索",
+        'form':CustomerSearchForm(),
+        'data':data,
+        'message':message,
+    }
+    return render(request, 'app/CustomerUpdate.html', params)
+
+@login_check
+def CustomerUpdateResult(request, customer_code):
+    # GETで直接URLにアクセスしたらリダイレクトする
+    if request.method != "POST":
+        return redirect('CustomerUpdate')
+
+    # get_object_or_404 で安全にCustomerテーブルのcustomer_codeが一致する,delete_flag=0のデータを取り出す
+    target = get_object_or_404(Customer, customer_code = customer_code, delete_flag=0)
+
+    # 更新をかける
+    target.customer_name = request.POST.get("customer_name")
+    target.customer_telno = request.POST.get("customer_telno")
+    target.customer_postalcode = request.POST.get("customer_postalcode")
+    target.customer_address = request.POST.get("customer_address")
+    target.save()
+
+
+    params = {
+        'mainTitle':'管理システム',
+        'title':'更新結果',
+        'customer_code':customer_code,
+        'data':target,
+    }
+    return render(request, 'app/CustomerUpdateResult.html', params)
 
 # ログイン
 def Login(request):

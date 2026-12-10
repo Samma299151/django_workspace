@@ -1,0 +1,96 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{title}}</title>
+    <link rel="stylesheet" type="text/css" href="{% static 'app/css/style.css' %}"/>
+</head>
+<body>
+    <div class="header">
+        {{mainTitle}}
+    </div>
+
+    <div class="title">
+        {{title}}
+    </div>
+        
+    <div class="content">
+        <!-- メニューボタン管理 -->
+        <div class="left-menu">
+            <button onclick="location.href='{% url 'CustomerManagementMenu' %}'" name="CustomerManagementMenuButton">
+                得意先管理メニュー
+            </button>
+            <br>
+            <button onclick="location.href='{% url 'Logout' %}'" name="logoutButton">
+                ログアウト
+            </button>        
+        </div>
+
+        <!-- 削除検索フォーム -->
+        <div class="search-area">
+            <form action="{% url 'CustomerUpdate' %}" method="post">
+                {% csrf_token %}
+
+                {{ form.customer_code }}
+
+                <button type="submit" name="search">検索</button>
+
+
+                <!-- 検索結果表示テーブル(該当がない場合対応) -->
+                 {% if message %}
+                <div class="customer-code-check">
+                    <span style="color: red;">{{ message }}</span>
+                    <br>
+                    <button onclick="location.href='{% url 'CustomerUpdate' %}'" name="back">
+                        戻る
+                    </button>
+                </div>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+
+    {% for item in data %}
+
+    <form action="{% url 'CustomerUpdateResult' item.customer_code %}" method="post">
+
+    {% csrf_token %}
+
+    <table class="customer-detail">
+        <tr>
+            <th>得意先名</th>
+            <td>
+                <input type="text" name="customer_name" value="{{item.customer_name}}">
+            </td>
+        </tr>
+        <tr>
+            <th>電話番号</th>
+            <td>
+                <input type="text" name="customer_telno" value="{{item.customer_telno}}">
+            </td>
+        </tr>
+        <tr>
+            <th>郵便番号</th>
+            <td>
+                <input type="text" name="customer_postalcode" value="{{item.customer_postalcode}}">
+            </td>
+        </tr>
+        <tr>
+            <th>住所</th>
+            <td>
+                <input type="text" name="customer_address" value="{{item.customer_address}}">
+            </td>
+        </tr>
+    </table>
+
+    <button type="submit" name="updatel">更新</button>
+    </form>
+    <br>
+
+    <button onclick="location.href='{% url 'CustomerUpdate' %}'" name="cancel">キャンセル</button>
+    {% endfor %}
+
+</body>
+</html>

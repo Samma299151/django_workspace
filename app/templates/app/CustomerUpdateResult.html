@@ -1,0 +1,48 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{title}}</title>
+    <link rel="stylesheet" type="text/css" href="{% static 'app/css/style.css' %}"/>
+</head>
+<body>
+    <div class="header">
+        {{mainTitle}}
+    </div>
+
+    <div class="title">
+        {{title}}
+    </div>
+        
+    <div class="content">
+        <!-- メニューボタン管理 -->
+        <div class="left-menu">
+            <button onclick="location.href='{% url 'CustomerManagementMenu' %}'" name="CustomerManagementMenuButton">
+                得意先管理メニュー
+            </button> 
+        </div>
+
+        <div class="search-area">
+            <!-- 登録が完了メッセージ -->
+            {% if success_message %}
+            <div class="customer-delete-success">
+                <span style="color: red;">{{ success_message }}</span>
+                <br>
+                <button onclick="location.href='{% url 'CustomerDelete' %}'" name="back">
+                    戻る
+                </button>
+            </div>
+            {% else %}
+            <div class="customer-delete-error">
+                <span style="color: red;">{{ error_message }}</span>
+                <br>
+                <button onclick="location.href='{% url 'CustomerDelete' %}'" name="back">
+                    戻る
+                </button>
+            </div>
+        </div>
+        {% endif %}
+</body>
+</html>
